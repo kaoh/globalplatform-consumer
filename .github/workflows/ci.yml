@@ -8,6 +8,11 @@ on:
     types:
       - vcpkg-registry-update
   workflow_dispatch:
+    inputs:
+      candidate_commit:
+        description: Optional full upstream commit to test through an overlay port
+        required: false
+        type: string
 
 jobs:
   build-test:
@@ -29,6 +34,32 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Prepare candidate overlay
+        if: inputs.candidate_commit != ''
+        shell: bash
+        env:
+          CANDIDATE_COMMIT: ${{ inputs.candidate_commit }}
+        run: |
+          set -euo pipefail
+          [[ "$CANDIDATE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          baseline=$(python -c 'import json; print(json.load(open("vcpkg-configuration.json"))["registries"][0]["baseline"])')
+          git clone --quiet https://github.com/kaoh/globalplatform-vcpkg-registry.git registry
+          git -C registry checkout --quiet "$baseline"
+          curl -fsSL --retry 3 "https://github.com/kaoh/globalplatform/archive/$CANDIDATE_COMMIT.tar.gz" -o candidate.tar.gz
+          python - <<'PYTHON'
+          import hashlib, os, re
+          from pathlib import Path
+          port = Path("registry/ports/globalplatform/portfile.cmake")
+          text = port.read_text()
+          for field, value in [("REF", os.environ["CANDIDATE_COMMIT"]),
+                               ("SHA512", hashlib.sha512(Path("candidate.tar.gz").read_bytes()).hexdigest())]:
+              text, count = re.subn(r"(?m)^(    " + field + r") [^\n]+$", r"\g<1> " + value, text)
+              assert count == 1
+          port.write_text(text)
+          with open(os.environ["GITHUB_ENV"], "a") as out:
+              print(f"VCPKG_OVERLAY_PORTS={Path('registry/ports').resolve()}", file=out)
+          PYTHON
 
       - name: Install dependencies (Linux)
         if: runner.os == 'Linux'
