@@ -183,8 +183,8 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $bin = Join-Path $PWD 'build/vcpkg_installed/x64-windows/bin'
-          if (Test-Path $bin) { $env:PATH = "$bin;$env:PATH" }
+          $prefix = Join-Path $PWD 'build/vcpkg_installed/x64-windows'
+          $env:PATH = "$prefix/lib;$prefix/bin;$env:PATH"
           ./build/test_gp.exe --cardless
           exit $LASTEXITCODE
 
@@ -258,7 +258,5 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $bin = Join-Path $PWD 'build-static/vcpkg_installed/x64-windows/bin'
-          if (Test-Path $bin) { $env:PATH = "$bin;$env:PATH" }
           ./build-static/test_gp.exe --cardless
           exit $LASTEXITCODE
