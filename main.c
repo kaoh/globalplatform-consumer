@@ -12,7 +12,14 @@ static void set_tchar_field(TCHAR *dst, size_t dst_len, const TCHAR *src) {
     dst[n] = _T('\0');
 }
 
-int main(void) {
+int main(int argc, char **argv) {
+    if (argc == 2 && strcmp(argv[1], "--cardless") == 0) {
+        OPGP_STRING message = OPGP_stringify_error(OPGP_ERROR_INSUFFICIENT_BUFFER);
+        if (!message || !*message) return 1;
+        puts("GlobalPlatform error lookup succeeded.");
+        return 0;
+    }
+
     OPGP_CARD_CONTEXT ctx;
     OPGP_CARD_INFO info;
     GP211_SECURITY_INFO sec;
