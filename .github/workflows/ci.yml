@@ -196,7 +196,7 @@ jobs:
               echo "pcsc-lite library not found under $PCSC_PREFIX/lib"
             fi
           fi
-          LOGFILE="$(mktemp "${RUNNER_TEMP:-/tmp}/globalplatform.XXXXXX.log")"
+          LOGFILE="$(mktemp "${RUNNER_TEMP:-/tmp}/globalplatform.log.XXXXXX")" || exit 1
           export GLOBALPLATFORM_DEBUG=1
           export GLOBALPLATFORM_LOGFILE="$LOGFILE"
           ./build/test_gp
@@ -271,7 +271,7 @@ jobs:
               echo "pcsc-lite library not found under $PCSC_PREFIX/lib"
             fi
           fi
-          LOGFILE="$(mktemp "${RUNNER_TEMP:-/tmp}/globalplatform.XXXXXX.log")"
+          LOGFILE="$(mktemp "${RUNNER_TEMP:-/tmp}/globalplatform.log.XXXXXX")" || exit 1
           export GLOBALPLATFORM_DEBUG=1
           export GLOBALPLATFORM_LOGFILE="$LOGFILE"
           ./build-static/test_gp
