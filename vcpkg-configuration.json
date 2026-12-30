@@ -2,7 +2,7 @@
   "registries": [
     {
       "kind": "git",
-      "baseline": "f088d7443d7ffcaf7aadef38aa885328a70bb42b",
+      "baseline": "abab8a4242ed1f416811b121f2ee081a44e7c929",
       "repository": "https://github.com/kaoh/globalplatform-vcpkg-registry",
       "packages": [
         "globalplatform"
